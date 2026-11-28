@@ -38,7 +38,14 @@ public abstract class Menu implements InventoryHolder {
     }
 
     public void registerButton(final @NotNull Button button) {
+        if (button.getSlot() < 0) {
+            throw new IllegalArgumentException("Button has no assigned slot; use registerButton(slot, button) instead.");
+        }
         this.registeredButtons.put(button.getSlot(), button);
+    }
+
+    public void registerButton(final int slot, final @NotNull Button button) {
+        this.registeredButtons.put(slot, button);
     }
 
     public void fillBorder(final @NotNull ItemStack borderItem) {
@@ -52,8 +59,8 @@ public abstract class Menu implements InventoryHolder {
     public void open(final @NotNull Player player) {
         this.inventory.clear();
 
-        for (Button button : this.registeredButtons.values()) {
-            this.inventory.setItem(button.getSlot(), button.getItem());
+        for (Map.Entry<Integer, Button> entry : this.registeredButtons.entrySet()) {
+            this.inventory.setItem(entry.getKey(), entry.getValue().getItem());
         }
 
         final int size = this.inventory.getSize();

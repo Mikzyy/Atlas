@@ -29,14 +29,10 @@ public abstract class SimplePlugin extends JavaPlugin {
     }
 
     protected void onPluginLoad() {
-
     }
 
-    protected void onPluginStart() {
-
-    }
+    protected abstract void onPluginStart();
 
     protected void onPluginStop() {
-
     }
 }
