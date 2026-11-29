@@ -1,6 +1,6 @@
 package dev.mikzyy.atlas.item;
 
-import dev.mikzyy.atlas.util.MessageUtil;
+import dev.mikzyy.atlas.util.TextUtil;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -67,7 +67,7 @@ public final class ItemCreator {
     }
 
     public @NotNull ItemCreator name(final @NotNull String miniMessage) {
-        return name(MessageUtil.toMM(miniMessage));
+        return name(TextUtil.toMM(miniMessage));
     }
 
     public @NotNull ItemCreator lore(final @NotNull List<Component> lore) {
@@ -79,11 +79,11 @@ public final class ItemCreator {
     }
 
     public @NotNull ItemCreator lore(final @NotNull String... miniMessageLines) {
-        return lore(MessageUtil.listToMM(Arrays.asList(miniMessageLines)));
+        return lore(TextUtil.listToMM(Arrays.asList(miniMessageLines)));
     }
 
     public @NotNull ItemCreator loreLine(final @NotNull String miniMessageLine) {
-        this.lore.add(MessageUtil.toMM(miniMessageLine)
+        this.lore.add(TextUtil.toMM(miniMessageLine)
                 .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE));
         return this;
     }
