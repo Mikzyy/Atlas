@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Objects;
 
 @UtilityClass
-public final class MessageUtil {
+public final class TextUtil {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final LegacyComponentSerializer LCS = LegacyComponentSerializer.legacySection();
