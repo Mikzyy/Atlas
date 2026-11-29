@@ -37,15 +37,58 @@ public abstract class Menu implements InventoryHolder {
         this.inventory = Bukkit.createInventory(this, size, title);
     }
 
+    public Menu(final @NotNull String title, final @NotNull Rows rows) {
+        this.inventory = Bukkit.createInventory(this, rows.getSize(), MessageUtil.toMM(title));
+    }
+
+    public Menu(final @NotNull Component title, final @NotNull Rows rows) {
+        this.inventory = Bukkit.createInventory(this, rows.getSize(), title);
+    }
+
     public void registerButton(final @NotNull Button button) {
         if (button.getSlot() < 0) {
-            throw new IllegalArgumentException("Button has no assigned slot; use registerButton(slot, button) instead.");
+            throw new IllegalArgumentException("Button has no slot; use registerButton(slot, button)");
         }
         this.registeredButtons.put(button.getSlot(), button);
     }
 
     public void registerButton(final int slot, final @NotNull Button button) {
+        if (slot < 0 || slot >= this.inventory.getSize()) {
+            throw new IndexOutOfBoundsException("Slot " + slot + " is outside this menu");
+        }
+        button.setSlot(slot);
         this.registeredButtons.put(slot, button);
+    }
+
+    public void unregisterButton(final int slot) {
+        this.registeredButtons.remove(slot);
+    }
+
+    public void refresh() {
+        this.inventory.clear();
+
+        for (Map.Entry<Integer, Button> entry : this.registeredButtons.entrySet()) {
+            this.inventory.setItem(entry.getKey(), entry.getValue().getItem());
+        }
+
+        final int size = this.inventory.getSize();
+        final int rowCount = size / 9;
+
+        for (int slot = 0; slot < size; slot++) {
+            if (this.registeredButtons.containsKey(slot)) {
+                continue;
+            }
+
+            final int row = slot / 9;
+            final int col = slot % 9;
+            final boolean isBorder = row == 0 || row == rowCount - 1 || col == 0 || col == 8;
+
+            if (isBorder && this.borderItem != null) {
+                this.inventory.setItem(slot, this.borderItem.clone());
+            } else if (this.emptyItem != null) {
+                this.inventory.setItem(slot, this.emptyItem.clone());
+            }
+        }
     }
 
     public void fillBorder(final @NotNull ItemStack borderItem) {
@@ -57,31 +100,7 @@ public abstract class Menu implements InventoryHolder {
     }
 
     public void open(final @NotNull Player player) {
-        this.inventory.clear();
-
-        for (Map.Entry<Integer, Button> entry : this.registeredButtons.entrySet()) {
-            this.inventory.setItem(entry.getKey(), entry.getValue().getItem());
-        }
-
-        final int size = this.inventory.getSize();
-        final int rows = size / 9;
-
-        for (int slot = 0; slot < size; slot++) {
-            if (this.registeredButtons.containsKey(slot)) {
-                continue;
-            }
-
-            final int row = slot / 9;
-            final int col = slot % 9;
-            final boolean isBorder = row == 0 || row == rows - 1 || col == 0 || col == 8;
-
-            if (isBorder && this.borderItem != null) {
-                this.inventory.setItem(slot, this.borderItem.clone());
-            } else if (this.emptyItem != null) {
-                this.inventory.setItem(slot, this.emptyItem.clone());
-            }
-        }
-
+        this.refresh();
         player.openInventory(this.inventory);
     }
 
