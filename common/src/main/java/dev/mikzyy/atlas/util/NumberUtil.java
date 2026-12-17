@@ -4,10 +4,7 @@ import lombok.experimental.UtilityClass;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.util.Locale;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
-import java.util.OptionalLong;
+import java.util.*;
 
 @UtilityClass
 public class NumberUtil {
@@ -35,16 +32,24 @@ public class NumberUtil {
     }
 
     public String formatCompact(double value) {
+        return formatCompact(value, COMPACT_SUFFIXES);
+    }
+
+    public String formatCompact(double value, String... suffixes) {
+        Objects.requireNonNull(suffixes, "suffixes");
+        if (suffixes.length == 0) {
+            throw new IllegalArgumentException("suffixes must not be empty");
+        }
         if (!Double.isFinite(value)) return String.valueOf(value);
 
         double abs = Math.abs(value);
         int index = 0;
-        while (abs >= 999.995 && index < COMPACT_SUFFIXES.length - 1) {
+        while (abs >= 999.995 && index < suffixes.length - 1) {
             abs /= 1_000.0;
             index++;
         }
         double signed = Math.copySign(abs, value);
-        return COMPACT_FORMAT.get().format(signed) + COMPACT_SUFFIXES[index];
+        return COMPACT_FORMAT.get().format(signed) + suffixes[index];
     }
 
     public String toRoman(int number) {
@@ -88,17 +93,5 @@ public class NumberUtil {
         } catch (NumberFormatException e) {
             return OptionalDouble.empty();
         }
-    }
-
-    public int clamp(int value, int min, int max) {
-        return Math.clamp(value, min, max);
-    }
-
-    public long clamp(long value, long min, long max) {
-        return Math.clamp(value, min, max);
-    }
-
-    public double clamp(double value, double min, double max) {
-        return Math.clamp(value, min, max);
     }
 }
