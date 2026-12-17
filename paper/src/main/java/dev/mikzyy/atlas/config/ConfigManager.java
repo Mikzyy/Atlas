@@ -5,28 +5,31 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class ConfigManager {
+public final class ConfigManager {
 
-    private final Map<Class<? extends SimpleConfig>, SimpleConfig> configs = new HashMap<>();
+    private final Map<Class<? extends SimpleConfig>, SimpleConfig> configs = new LinkedHashMap<>();
 
-    public void registerConfig(final @NotNull SimpleConfig config) {
+    public <T extends SimpleConfig> @NotNull T register(@NotNull T config) {
         this.configs.put(config.getClass(), config);
+        return config;
     }
 
-    public <T extends SimpleConfig> @Nullable T getConfig(final @NotNull Class<T> clazz) {
+    public <T extends SimpleConfig> @Nullable T get(@NotNull Class<T> clazz) {
         return clazz.cast(this.configs.get(clazz));
     }
 
     public void reloadAll() {
-        for (SimpleConfig config : this.configs.values()) {
-            config.reload();
-        }
+        this.configs.values().forEach(SimpleConfig::reload);
     }
 
-    public @NotNull Collection<SimpleConfig> getConfigs() {
+    public void saveAll() {
+        this.configs.values().forEach(SimpleConfig::save);
+    }
+
+    public @NotNull Collection<SimpleConfig> getAll() {
         return Collections.unmodifiableCollection(this.configs.values());
     }
 }

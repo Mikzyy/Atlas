@@ -1,32 +1,47 @@
 package dev.mikzyy.atlas.config;
 
+import dev.mikzyy.atlas.AtlasPaper;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Objects;
 import java.util.logging.Level;
 
 @Getter
 public abstract class SimpleConfig {
 
-    protected final JavaPlugin plugin;
+    private static final MiniMessage MM = MiniMessage.miniMessage();
+
+    protected final Plugin plugin;
     protected final String fileName;
     protected final File file;
     protected FileConfiguration config;
 
-    public SimpleConfig(final @NotNull JavaPlugin plugin, final @NotNull String fileName) {
-        this.plugin = plugin;
+    public SimpleConfig(@NotNull String fileName) {
+        this(AtlasPaper.getPlugin(), fileName);
+    }
+
+    public SimpleConfig(@NotNull Plugin plugin, @NotNull String fileName) {
+        this.plugin = Objects.requireNonNull(plugin, "plugin");
+        Objects.requireNonNull(fileName, "fileName");
         this.fileName = fileName.endsWith(".yml") ? fileName : fileName + ".yml";
         this.file = new File(plugin.getDataFolder(), this.fileName);
 
-        this.reload();
+        reload();
     }
 
     public final void reload() {
@@ -39,6 +54,7 @@ public abstract class SimpleConfig {
                         new InputStreamReader(defaultStream, StandardCharsets.UTF_8)
                 );
                 this.config.setDefaults(defaultConfig);
+                this.config.options().copyDefaults(true);
             }
         } catch (IOException e) {
             this.plugin.getLogger().log(Level.SEVERE, "Failed to load defaults for " + this.fileName, e);
@@ -48,9 +64,7 @@ public abstract class SimpleConfig {
     }
 
     public void save() {
-        if (this.config == null) {
-            return;
-        }
+        if (this.config == null) return;
         try {
             this.config.save(this.file);
         } catch (IOException e) {
@@ -61,10 +75,80 @@ public abstract class SimpleConfig {
     protected void onReload() {
     }
 
+    // --- Direct Getters & Setters (No more .getConfig()!) ---
+
+    public void set(@NotNull String path, @Nullable Object value) {
+        this.config.set(path, value);
+    }
+
+    public boolean contains(@NotNull String path) {
+        return this.config.contains(path);
+    }
+
+    public @Nullable Object get(@NotNull String path) {
+        return this.config.get(path);
+    }
+
+    public @Nullable String getString(@NotNull String path) {
+        return this.config.getString(path);
+    }
+
+    public @NotNull String getString(@NotNull String path, @NotNull String def) {
+        return this.config.getString(path, def);
+    }
+
+    public int getInt(@NotNull String path) {
+        return this.config.getInt(path);
+    }
+
+    public int getInt(@NotNull String path, int def) {
+        return this.config.getInt(path, def);
+    }
+
+    public long getLong(@NotNull String path) {
+        return this.config.getLong(path);
+    }
+
+    public long getLong(@NotNull String path, long def) {
+        return this.config.getLong(path, def);
+    }
+
+    public double getDouble(@NotNull String path) {
+        return this.config.getDouble(path);
+    }
+
+    public double getDouble(@NotNull String path, double def) {
+        return this.config.getDouble(path, def);
+    }
+
+    public boolean getBoolean(@NotNull String path) {
+        return this.config.getBoolean(path);
+    }
+
+    public boolean getBoolean(@NotNull String path, boolean def) {
+        return this.config.getBoolean(path, def);
+    }
+
+    public @NotNull List<String> getStringList(@NotNull String path) {
+        return this.config.getStringList(path);
+    }
+
+    public @Nullable ConfigurationSection getSection(@NotNull String path) {
+        return this.config.getConfigurationSection(path);
+    }
+
+    public @NotNull Component getComponent(@NotNull String path, @NotNull TagResolver... placeholders) {
+        return MM.deserialize(getString(path, ""), placeholders);
+    }
+
+    public @NotNull List<Component> getComponentList(@NotNull String path, @NotNull TagResolver... placeholders) {
+        return getStringList(path).stream()
+                .map(line -> MM.deserialize(line, placeholders))
+                .toList();
+    }
+
     private void createIfNotExists() {
-        if (this.file.exists()) {
-            return;
-        }
+        if (this.file.exists()) return;
 
         File parent = this.file.getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs()) {

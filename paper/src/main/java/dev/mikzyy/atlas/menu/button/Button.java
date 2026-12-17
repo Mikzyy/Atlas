@@ -1,51 +1,45 @@
 package dev.mikzyy.atlas.menu.button;
 
-import lombok.Getter;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
-public abstract class Button {
+public record Button(@NotNull ItemStack item, @NotNull Consumer<InventoryClickEvent> action) {
 
-    @Getter
-    private int slot = -1;
-
-    public Button() {
+    public Button {
+        Objects.requireNonNull(item, "item");
+        Objects.requireNonNull(action, "action");
+        item = item.clone();
     }
 
-    public Button(int slot) {
-        this.setSlot(slot);
+    @Override
+    public @NotNull ItemStack item() {
+        return this.item.clone();
     }
 
-    public void setSlot(final int slot) {
-        if (slot < 0) {
-            throw new IllegalArgumentException("Slot must be non-negative");
-        }
-        this.slot = slot;
+    public void onClick(@NotNull InventoryClickEvent event) {
+        Objects.requireNonNull(event, "event");
+        this.action.accept(event);
     }
 
-    public abstract void onClick(Player player);
-
-    public abstract ItemStack getItem();
-
-    public static @NotNull Button of(final int slot, final @NotNull ItemStack item) {
-        return of(slot, item, player -> {});
+    public static @NotNull Button of(@NotNull ItemStack item) {
+        return new Button(item, event -> {});
     }
 
-    public static @NotNull Button of(final int slot, final @NotNull ItemStack item, final @NotNull Consumer<Player> action) {
-        final ItemStack displayItem = item.clone();
-        return new Button(slot) {
-            @Override
-            public void onClick(final Player player) {
+    public static @NotNull Button of(@NotNull ItemStack item, @NotNull Consumer<Player> action) {
+        Objects.requireNonNull(action, "action");
+        return new Button(item, event -> {
+            if (event.getWhoClicked() instanceof Player player) {
                 action.accept(player);
             }
+        });
+    }
 
-            @Override
-            public ItemStack getItem() {
-                return displayItem.clone();
-            }
-        };
+    public static @NotNull Button onClick(@NotNull ItemStack item, @NotNull Consumer<InventoryClickEvent> action) {
+        return new Button(item, action);
     }
 }

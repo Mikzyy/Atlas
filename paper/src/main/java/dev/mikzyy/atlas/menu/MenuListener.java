@@ -1,41 +1,59 @@
 package dev.mikzyy.atlas.menu;
 
 import dev.mikzyy.atlas.menu.button.Button;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 
-public class MenuListener implements Listener {
+public final class MenuListener implements Listener {
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onClick(final InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
         final Inventory topInventory = event.getView().getTopInventory();
-        if (!(topInventory.getHolder() instanceof Menu menu)) return;
+        if (!(topInventory.getHolder(false) instanceof Menu menu)) return;
 
         if (menu.isCancelAll()) {
             event.setCancelled(true);
         }
 
-        if (event.getClickedInventory() == null || event.getClickedInventory() != topInventory) {
+        if (menu.isDebugSlots() && event.getClickedInventory() == topInventory) {
+            event.setCancelled(true);
+            int slot = event.getSlot();
+            player.sendMessage(Component.text("[Atlas Debug] Clicked Slot #" + slot + " (Row " + (slot / 9) + ", Col " + (slot % 9) + ")", NamedTextColor.YELLOW));
+        }
+
+        if (event.getClickedInventory() == null) {
+            return;
+        }
+
+        if (event.getClickedInventory() != topInventory) {
+            if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY
+                    || event.getAction() == InventoryAction.COLLECT_TO_CURSOR) {
+                event.setCancelled(true);
+            }
             return;
         }
 
         final Button button = menu.getButton(event.getSlot());
         if (button != null) {
             event.setCancelled(true);
-            button.onClick(player);
+            button.onClick(event);
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrag(final InventoryDragEvent event) {
-        if (!(event.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
+        if (!(event.getView().getTopInventory().getHolder(false) instanceof Menu menu)) return;
 
         if (menu.isCancelAll()) {
             event.setCancelled(true);
@@ -54,8 +72,8 @@ public class MenuListener implements Listener {
     @EventHandler
     public void onClose(final InventoryCloseEvent event) {
         if (!(event.getPlayer() instanceof Player player)) return;
-        if (!(event.getInventory().getHolder() instanceof Menu menu)) return;
+        if (!(event.getInventory().getHolder(false) instanceof Menu menu)) return;
 
-        menu.handleClose(player);
+        menu.onClose(player);
     }
 }

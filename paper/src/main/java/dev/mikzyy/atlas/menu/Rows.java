@@ -20,4 +20,16 @@ public enum Rows {
     public int getSize() {
         return this.amount * 9;
     }
+
+    public static Rows of(int rows) {
+        return switch (rows) {
+            case 1 -> ONE;
+            case 2 -> TWO;
+            case 3 -> THREE;
+            case 4 -> FOUR;
+            case 5 -> FIVE;
+            case 6 -> SIX;
+            default -> throw new IllegalArgumentException("Rows must be between 1 and 6, got: " + rows);
+        };
+    }
 }
