@@ -75,8 +75,6 @@ public abstract class SimpleConfig {
     protected void onReload() {
     }
 
-    // --- Direct Getters & Setters (No more .getConfig()!) ---
-
     public void set(@NotNull String path, @Nullable Object value) {
         this.config.set(path, value);
     }
