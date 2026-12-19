@@ -4,9 +4,7 @@ plugins {
     id("io.freefair.lombok")
 }
 
-repositories {
-    maven("https://repo.papermc.io/repository/maven-public/")
-}
+version = "1.1.0"
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")

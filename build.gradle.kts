@@ -7,15 +7,9 @@ plugins {
 }
 
 val libGroup = "dev.mikzyy"
-val libVersion = "1.0.0"
 
 configure(subprojects) {
     group = libGroup
-    version = libVersion
-
-    repositories {
-        mavenCentral()
-    }
 
     plugins.withId("java") {
         extensions.configure<JavaPluginExtension> {
