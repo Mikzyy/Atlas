@@ -1,16 +1,16 @@
 [![Atlas banner](https://raw.githubusercontent.com/Mikzyy/Atlas/master/.github/assets/atlas_banner.png)](https://github.com/Mikzyy/Atlas)
 
-Atlas is a lightweight Java utility library for Minecraft server plugins.
+Atlas is a lightweight, modular Java utility library for Minecraft server plugins (`Paper` & `Common`).
 
-<img alt="paper" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/paper_vector.svg">
+<img alt="Available for Paper" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/supported/paper_vector.svg">
 
 ---
 
 ## Installation
 
-### Gradle (Kotlin DSL)
-Add the repository and dependency to your `build.gradle.kts`:
+Replace `VERSION` with the latest release from [`repo.mikzyy.dev`](https://repo.mikzyy.dev/releases) (e.g., `1.1.0`).
 
+### Gradle (Kotlin DSL)
 ```kotlin
 repositories {
     mavenCentral()
@@ -18,32 +18,28 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.mikzyy:atlas-paper:your-atlas-version")
+    implementation("dev.mikzyy:atlas-paper:VERSION")
 }
 ```
 
 ### Gradle (Groovy)
-Add the repository and dependency to your `build.gradle`:
-
 ```groovy
 repositories {
     mavenCentral()
-    maven { url 'https://repo.mikzyy.dev' }
+    maven { url 'https://repo.mikzyy.dev/releases' }
 }
 
 dependencies {
-    implementation 'dev.mikzyy:atlas-paper:your-atlas-version'
+    implementation 'dev.mikzyy:atlas-paper:VERSION'
 }
 ```
 
 ### Maven
-Add the repository and dependency to your `pom.xml`:
-
 ```xml
 <repositories>
     <repository>
         <id>mikzyy-repo</id>
-        <url>https://repo.mikzyy.dev</url>
+        <url>https://repo.mikzyy.dev/releases</url>
     </repository>
 </repositories>
 
@@ -51,12 +47,43 @@ Add the repository and dependency to your `pom.xml`:
     <dependency>
         <groupId>dev.mikzyy</groupId>
         <artifactId>atlas-paper</artifactId>
-        <version>your-atlas-version</version>
+        <version>VERSION</version>
     </dependency>
 </dependencies>
 ```
 
-> **Tip:** Remember to shade `dev.mikzyy.atlas` into your plugin JAR (e.g., using the Gradle Shadow plugin) so the library is bundled at runtime.
+> **Tip:** Shade and relocate `dev.mikzyy.atlas` into your plugin JAR (using the Gradle Shadow plugin) so multiple plugins running different versions of Atlas never conflict at runtime:
+> ```kotlin
+> shadowJar {
+>     relocate("dev.mikzyy.atlas", "your.package.libs.atlas")
+> }
+> ```
+
+---
+
+---
+
+## Quick Start
+
+Initialize `AtlasPaper` in your plugin's `onEnable()` and shut it down cleanly in `onDisable()`:
+
+```java
+@Override
+public void onEnable() {
+    // Simple initialization (no prefix needed)
+    AtlasPaper.init(this);
+
+    // Or configure options like a global message prefix
+    AtlasPaper.init(this, AtlasOptions.builder()
+            .prefix("<green><b>MyPlugin</b></green> <dark_gray>»</dark_gray> ")
+            .build());
+}
+
+@Override
+public void onDisable() {
+    AtlasPaper.shutdown();
+}
+```
 
 ---
 

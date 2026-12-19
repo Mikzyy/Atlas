@@ -17,7 +17,12 @@ public final class AtlasPaper {
     private static volatile ConfigManager configManager;
 
     public static synchronized void init(@NotNull Plugin plugin) {
+        init(plugin, AtlasOptions.defaults());
+    }
+
+    public static synchronized void init(@NotNull Plugin plugin, @NotNull AtlasOptions options) {
         Objects.requireNonNull(plugin, "plugin");
+        Objects.requireNonNull(options, "options");
 
         if (AtlasPaper.plugin != null) {
             if (AtlasPaper.plugin != plugin) {
@@ -30,11 +35,13 @@ public final class AtlasPaper {
         }
 
         AtlasPaper.plugin = plugin;
+        AtlasCore.setOptions(options);
         AtlasPaper.configManager = new ConfigManager();
         plugin.getServer().getPluginManager().registerEvents(new MenuListener(), plugin);
     }
 
     public static synchronized void shutdown() {
+        AtlasCore.reset();
         plugin = null;
         configManager = null;
     }

@@ -1,6 +1,7 @@
 package dev.mikzyy.atlas;
 
 import dev.mikzyy.atlas.text.CenterUtil;
+import dev.mikzyy.atlas.text.TextUtil;
 import dev.mikzyy.atlas.time.Cooldown;
 import dev.mikzyy.atlas.time.TimeUtil;
 import dev.mikzyy.atlas.util.NumberUtil;
@@ -111,6 +112,26 @@ class CommonUtilsTest {
             assertTrue(serializedComponent.endsWith("MikzyyCore"));
 
             assertEquals(serializedComponent.indexOf('M'), centeredMiniMessage.indexOf('<'));
+        }
+    }
+
+    @Nested
+    class TextUtilTests {
+
+        @Test
+        void parsesPrefixedAndPlainComponents() {
+            AtlasCore.setOptions(AtlasOptions.builder()
+                    .prefix("<green>[Test]</green> ")
+                    .build());
+
+            String plain = PlainTextComponentSerializer.plainText()
+                    .serialize(TextUtil.parsePrefixed("<white>Hello</white>"));
+            assertEquals("[Test] Hello", plain);
+
+            AtlasCore.reset();
+            String unprefixed = PlainTextComponentSerializer.plainText()
+                    .serialize(TextUtil.parsePrefixed("<white>Hello</white>"));
+            assertEquals("Hello", unprefixed);
         }
     }
 }
