@@ -2,11 +2,11 @@ package dev.mikzyy.atlas.menu;
 
 import dev.mikzyy.atlas.item.ItemCreator;
 import dev.mikzyy.atlas.menu.button.Button;
+import dev.mikzyy.atlas.text.TextUtil;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -17,10 +17,8 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -47,8 +45,16 @@ public abstract class Menu implements InventoryHolder {
         this.inventory = Bukkit.createInventory(this, size, title);
     }
 
+    public Menu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
+        this(size, TextUtil.parse(Objects.requireNonNull(title, "title"), placeholders));
+    }
+
     public Menu(@NotNull Rows rows, @NotNull Component title) {
         this(Objects.requireNonNull(rows, "rows").getSize(), title);
+    }
+
+    public Menu(@NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
+        this(Objects.requireNonNull(rows, "rows").getSize(), title, placeholders);
     }
 
     public abstract void onSetItems();

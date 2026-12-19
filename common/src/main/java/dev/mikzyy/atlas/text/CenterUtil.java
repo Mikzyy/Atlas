@@ -3,7 +3,7 @@ package dev.mikzyy.atlas.text;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,7 +14,6 @@ import java.util.Objects;
 @UtilityClass
 public class CenterUtil {
 
-    private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final LegacyComponentSerializer LCS = LegacyComponentSerializer.legacySection();
     private static final int CENTER_PX = 154;
 
@@ -23,9 +22,9 @@ public class CenterUtil {
         return Component.text(getPadding(LCS.serialize(component))).append(component);
     }
 
-    public @NotNull String center(@NotNull String message) {
+    public @NotNull String center(@NotNull String message, @NotNull TagResolver... placeholders) {
         Objects.requireNonNull(message, "message");
-        String legacy = LCS.serialize(MM.deserialize(message));
+        String legacy = LCS.serialize(TextUtil.parse(message, placeholders));
         return getPadding(legacy) + message;
     }
 
@@ -97,10 +96,14 @@ public class CenterUtil {
         UNDERSCORE('_', 5), PLUS_SIGN('+', 5), EQUALS_SIGN('=', 5),
         LEFT_CURL_BRACE('{', 4), RIGHT_CURL_BRACE('}', 4), LEFT_BRACKET('[', 3),
         RIGHT_BRACKET(']', 3), COLON(':', 1), SEMI_COLON(';', 1),
-        DOUBLE_QUOTE('"', 3), SINGLE_QUOTE('\'', 1), LEFT_ARROW('<', 4),
+        DOUBLE_QUOTE('"', 4), SINGLE_QUOTE('\'', 1), LEFT_ARROW('<', 4),
         RIGHT_ARROW('>', 4), QUESTION_MARK('?', 5), SLASH('/', 5),
         BACK_SLASH('\\', 5), LINE('|', 1), TILDE('~', 5), TICK('`', 2),
-        PERIOD('.', 1), COMMA(',', 1), SPACE(' ', 3), DEFAULT('a', 4);
+        PERIOD('.', 1), COMMA(',', 1), SPACE(' ', 3),
+        GUILLEMET_RIGHT('»', 5), GUILLEMET_LEFT('«', 5),
+        SINGLE_ANGLE_RIGHT('›', 3), SINGLE_ANGLE_LEFT('‹', 3),
+        BULLET('•', 3), EURO('€', 5), EN_DASH('–', 5), EM_DASH('—', 7),
+        DEGREE('°', 3), DEFAULT('a', 5);
 
         private static final Map<Character, DefaultFontInfo> BY_CHAR = new HashMap<>();
 

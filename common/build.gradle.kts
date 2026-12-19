@@ -4,7 +4,7 @@ plugins {
     id("io.freefair.lombok")
 }
 
-version = "1.1.0"
+version = "1.1.1"
 
 dependencies {
     compileOnlyApi("org.jetbrains:annotations:26.0.1")

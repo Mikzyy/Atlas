@@ -1,8 +1,7 @@
 package dev.mikzyy.atlas.menu;
 
 import dev.mikzyy.atlas.menu.button.Button;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import dev.mikzyy.atlas.text.TextUtil;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -26,13 +25,20 @@ public final class MenuListener implements Listener {
             event.setCancelled(true);
         }
 
+        if (event.getClickedInventory() == null) {
+            return;
+        }
+
         if (menu.isDebugSlots() && event.getClickedInventory() == topInventory) {
             event.setCancelled(true);
             int slot = event.getSlot();
-            player.sendMessage(Component.text("[Atlas Debug] Clicked Slot #" + slot + " (Row " + (slot / 9) + ", Col " + (slot % 9) + ")", NamedTextColor.YELLOW));
-        }
-
-        if (event.getClickedInventory() == null) {
+            TextUtil.send(
+                    player,
+                    "<yellow>[Atlas Debug] Clicked Slot #<slot> (Row <row>, Col <col>)</yellow>",
+                    TextUtil.placeholder("slot", slot),
+                    TextUtil.placeholder("row", slot / 9),
+                    TextUtil.placeholder("col", slot % 9)
+            );
             return;
         }
 

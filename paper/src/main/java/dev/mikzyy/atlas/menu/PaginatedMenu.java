@@ -2,8 +2,10 @@ package dev.mikzyy.atlas.menu;
 
 import dev.mikzyy.atlas.item.ItemCreator;
 import dev.mikzyy.atlas.menu.button.Button;
+import dev.mikzyy.atlas.text.TextUtil;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -25,8 +27,16 @@ public abstract class PaginatedMenu extends Menu {
         }
     }
 
+    public PaginatedMenu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
+        this(size, TextUtil.parse(Objects.requireNonNull(title, "title"), placeholders));
+    }
+
     public PaginatedMenu(@NotNull Rows rows, @NotNull Component title) {
         this(Objects.requireNonNull(rows, "rows").getSize(), title);
+    }
+
+    public PaginatedMenu(@NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
+        this(Objects.requireNonNull(rows, "rows").getSize(), title, placeholders);
     }
 
     public abstract @NotNull List<Button> getPageItems();
@@ -36,11 +46,11 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     protected @NotNull ItemStack getPreviousPageItem() {
-        return ItemCreator.of(Material.ARROW, Component.text("Previous Page"));
+        return ItemCreator.of(Material.ARROW, "<yellow>Previous Page</yellow>");
     }
 
     protected @NotNull ItemStack getNextPageItem() {
-        return ItemCreator.of(Material.ARROW, Component.text("Next Page"));
+        return ItemCreator.of(Material.ARROW, "<yellow>Next Page</yellow>");
     }
 
     protected @NotNull Button getPreviousPageButton() {
@@ -80,14 +90,12 @@ public abstract class PaginatedMenu extends Menu {
             setItem(slots.get(i), items.get(itemIndex));
         }
 
-        int bottomRowStart = getInventory().getSize() - 9;
-
         if (this.page > 0) {
-            setItem(bottomRowStart + 3, Button.of(getPreviousPageItem(), player -> previousPage()));
+            setItem(getPreviousPageSlot(), getPreviousPageButton());
         }
 
         if (this.page < this.maxPages - 1) {
-            setItem(bottomRowStart + 5, Button.of(getNextPageItem(), player -> nextPage()));
+            setItem(getNextPageSlot(), getNextPageButton());
         }
     }
 

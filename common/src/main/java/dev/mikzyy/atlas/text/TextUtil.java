@@ -69,7 +69,7 @@ public class TextUtil {
     }
 
     public void sendCentered(@NotNull Audience audience, @NotNull String miniMessage, @NotNull TagResolver... placeholders) {
-        audience.sendMessage(parse(CenterUtil.center(miniMessage), placeholders));
+        audience.sendMessage(parse(CenterUtil.center(miniMessage, placeholders), placeholders));
     }
 
     public void broadcast(@NotNull Collection<? extends Audience> audiences, @NotNull String miniMessage, @NotNull TagResolver... placeholders) {
