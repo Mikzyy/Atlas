@@ -81,5 +81,6 @@ public final class MenuListener implements Listener {
         if (!(event.getInventory().getHolder(false) instanceof Menu menu)) return;
 
         menu.onClose(player);
+        menu.clearViewer();
     }
 }

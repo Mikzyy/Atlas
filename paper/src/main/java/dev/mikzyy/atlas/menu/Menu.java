@@ -5,7 +5,6 @@ import dev.mikzyy.atlas.menu.button.Button;
 import dev.mikzyy.atlas.text.TextUtil;
 import lombok.Getter;
 import lombok.Setter;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -30,6 +29,9 @@ public abstract class Menu implements InventoryHolder {
     private @Nullable ItemStack filler;
 
     @Getter
+    private @Nullable Player viewer;
+
+    @Getter
     @Setter
     private boolean cancelAll = true;
 
@@ -37,20 +39,12 @@ public abstract class Menu implements InventoryHolder {
     @Setter
     private boolean debugSlots = false;
 
-    public Menu(int size, @NotNull Component title) {
+    public Menu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
         Objects.requireNonNull(title, "title");
         if (size < 9 || size > 54 || size % 9 != 0) {
             throw new IllegalArgumentException("Menu size must be a multiple of 9 between 9 and 54, got: " + size);
         }
-        this.inventory = Bukkit.createInventory(this, size, title);
-    }
-
-    public Menu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
-        this(size, TextUtil.parse(Objects.requireNonNull(title, "title"), placeholders));
-    }
-
-    public Menu(@NotNull Rows rows, @NotNull Component title) {
-        this(Objects.requireNonNull(rows, "rows").getSize(), title);
+        this.inventory = Bukkit.createInventory(this, size, TextUtil.parse(title, placeholders));
     }
 
     public Menu(@NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
@@ -149,8 +143,13 @@ public abstract class Menu implements InventoryHolder {
 
     public void open(@NotNull Player player) {
         Objects.requireNonNull(player, "player");
+        this.viewer = player;
         refresh();
         player.openInventory(this.inventory);
+    }
+
+    void clearViewer() {
+        this.viewer = null;
     }
 
     public @Nullable Button getButton(int slot) {
@@ -174,7 +173,7 @@ public abstract class Menu implements InventoryHolder {
         }
         return ItemCreator.of(item)
                 .hideTooltip(false)
-                .loreLine(Component.empty())
+                .loreLine("")
                 .loreLine("<yellow>[Debug] Slot #" + slot + "</yellow>")
                 .build();
     }

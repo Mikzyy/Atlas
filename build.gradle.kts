@@ -1,5 +1,3 @@
-import org.gradle.authentication.http.BasicAuthentication
-
 plugins {
     `java-library`
     `maven-publish`

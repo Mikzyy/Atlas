@@ -2,9 +2,7 @@ package dev.mikzyy.atlas.menu;
 
 import dev.mikzyy.atlas.item.ItemCreator;
 import dev.mikzyy.atlas.menu.button.Button;
-import dev.mikzyy.atlas.text.TextUtil;
 import lombok.Getter;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -20,19 +18,11 @@ public abstract class PaginatedMenu extends Menu {
     private int page = 0;
     private int maxPages = 1;
 
-    public PaginatedMenu(int size, @NotNull Component title) {
-        super(size, title);
+    public PaginatedMenu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
+        super(size, title, placeholders);
         if (size < Rows.THREE.getSize()) {
             throw new IllegalArgumentException("PaginatedMenu requires at least 3 rows (27 slots), got: " + size);
         }
-    }
-
-    public PaginatedMenu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
-        this(size, TextUtil.parse(Objects.requireNonNull(title, "title"), placeholders));
-    }
-
-    public PaginatedMenu(@NotNull Rows rows, @NotNull Component title) {
-        this(Objects.requireNonNull(rows, "rows").getSize(), title);
     }
 
     public PaginatedMenu(@NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
