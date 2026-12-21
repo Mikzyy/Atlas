@@ -55,6 +55,15 @@ public class TaskUtil {
         return Bukkit.getRegionScheduler().run(AtlasPaper.getPlugin(), location, ignored -> task.run());
     }
 
+    public ScheduledTask timer(Location location, long delayTicks, long periodTicks, Runnable task) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(task, "task");
+        long safeDelay = Math.max(1L, delayTicks);
+        long safePeriod = Math.max(1L, periodTicks);
+        return Bukkit.getRegionScheduler().runAtFixedRate(
+                AtlasPaper.getPlugin(), location, ignored -> task.run(), safeDelay, safePeriod
+        );
+    }
 
     public ScheduledTask async(Runnable task) {
         Objects.requireNonNull(task, "task");
