@@ -35,12 +35,8 @@ public final class ItemCreator {
         return new ItemCreator(item);
     }
 
-    public static @NotNull ItemStack of(@NotNull Material material, @NotNull Component name) {
-        return of(material).name(name).build();
-    }
-
-    public static @NotNull ItemStack of(@NotNull Material material, @NotNull String miniMessage, @NotNull TagResolver... placeholders) {
-        return of(material).name(miniMessage, placeholders).build();
+    public static @NotNull ItemStack of(@NotNull Material material, @NotNull String name, @NotNull TagResolver... placeholders) {
+        return of(material).name(name, placeholders).build();
     }
 
     public static @NotNull ItemCreator skull(@NotNull String texture) {
@@ -67,48 +63,29 @@ public final class ItemCreator {
         return this;
     }
 
-    public @NotNull ItemCreator name(@NotNull Component name) {
-        this.item.setData(DataComponentTypes.CUSTOM_NAME, noItalic(name));
+    public @NotNull ItemCreator name(@NotNull String name, @NotNull TagResolver... placeholders) {
+        this.item.setData(DataComponentTypes.CUSTOM_NAME, noItalic(TextUtil.parse(name, placeholders)));
         return this;
     }
 
-    public @NotNull ItemCreator name(@NotNull String miniMessage, @NotNull TagResolver... placeholders) {
-        return name(TextUtil.parse(miniMessage, placeholders));
+    public @NotNull ItemCreator lore(@NotNull String... lines) {
+        return lore(Arrays.asList(lines));
     }
 
-    public @NotNull ItemCreator lore(@NotNull List<Component> lines) {
-        List<Component> formatted = lines.stream().map(ItemCreator::noItalic).toList();
-        this.item.setData(DataComponentTypes.LORE, ItemLore.lore(formatted));
-        return this;
-    }
-
-    public @NotNull ItemCreator lore(@NotNull String... miniMessageLines) {
-        List<Component> formatted = new ArrayList<>(miniMessageLines.length);
-        for (String line : miniMessageLines) {
-            formatted.add(noItalic(TextUtil.parse(line)));
-        }
-        this.item.setData(DataComponentTypes.LORE, ItemLore.lore(formatted));
-        return this;
-    }
-
-    public @NotNull ItemCreator loreLines(@NotNull List<String> miniMessageLines, @NotNull TagResolver... placeholders) {
-        List<Component> formatted = miniMessageLines.stream()
+    public @NotNull ItemCreator lore(@NotNull List<String> lines, @NotNull TagResolver... placeholders) {
+        List<Component> formatted = lines.stream()
                 .map(line -> noItalic(TextUtil.parse(line, placeholders)))
                 .toList();
         this.item.setData(DataComponentTypes.LORE, ItemLore.lore(formatted));
         return this;
     }
 
-    public @NotNull ItemCreator loreLine(@NotNull Component line) {
+    public @NotNull ItemCreator loreLine(@NotNull String line, @NotNull TagResolver... placeholders) {
         ItemLore existing = this.item.getData(DataComponentTypes.LORE);
         List<Component> lines = existing != null ? new ArrayList<>(existing.lines()) : new ArrayList<>();
-        lines.add(noItalic(line));
+        lines.add(noItalic(TextUtil.parse(line, placeholders)));
         this.item.setData(DataComponentTypes.LORE, ItemLore.lore(lines));
         return this;
-    }
-
-    public @NotNull ItemCreator loreLine(@NotNull String miniMessageLine, @NotNull TagResolver... placeholders) {
-        return loreLine(TextUtil.parse(miniMessageLine, placeholders));
     }
 
     public @NotNull ItemCreator glow(boolean glow) {
