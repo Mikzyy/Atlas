@@ -32,6 +32,21 @@ public class TaskUtil {
         return later(TimeUtil.toTicks(delay), task);
     }
 
+    public ScheduledTask later(Entity entity, long delayTicks, Runnable task) {
+        Objects.requireNonNull(entity, "entity");
+        Objects.requireNonNull(task, "task");
+        long safeDelay = Math.max(1L, delayTicks);
+        return entity.getScheduler().runDelayed(AtlasPaper.getPlugin(), ignored -> task.run(), null, safeDelay);
+    }
+
+    public ScheduledTask timer(Entity entity, long delayTicks, long periodTicks, Runnable task) {
+        Objects.requireNonNull(entity, "entity");
+        Objects.requireNonNull(task, "task");
+        long safeDelay = Math.max(1L, delayTicks);
+        long safePeriod = Math.max(1L, periodTicks);
+        return entity.getScheduler().runAtFixedRate(AtlasPaper.getPlugin(), ignored -> task.run(), null, safeDelay, safePeriod);
+    }
+
     public ScheduledTask timer(long delayTicks, long periodTicks, Runnable task) {
         Objects.requireNonNull(task, "task");
         long safeDelay = Math.max(1L, delayTicks);
