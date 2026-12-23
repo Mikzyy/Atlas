@@ -19,11 +19,3 @@ publishing {
         }
     }
 }
-
-tasks.named("publish") {
-    dependsOn(":common:publish")
-}
-
-tasks.named("publishToMavenLocal") {
-    dependsOn(":common:publishToMavenLocal")
-}
