@@ -5,6 +5,7 @@ import dev.mikzyy.atlas.menu.button.Button;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,15 +19,15 @@ public abstract class PaginatedMenu extends Menu {
     private int page = 0;
     private int maxPages = 1;
 
-    public PaginatedMenu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
-        super(size, title, placeholders);
+    public PaginatedMenu(@NotNull Player viewer, int size, @NotNull String title, @NotNull TagResolver... placeholders) {
+        super(viewer, size, title, placeholders);
         if (size < Rows.THREE.getSize()) {
             throw new IllegalArgumentException("PaginatedMenu requires at least 3 rows (27 slots), got: " + size);
         }
     }
 
-    public PaginatedMenu(@NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
-        this(Objects.requireNonNull(rows, "rows").getSize(), title, placeholders);
+    public PaginatedMenu(@NotNull Player viewer, @NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
+        this(viewer, Objects.requireNonNull(rows, "rows").getSize(), title, placeholders);
     }
 
     public abstract @NotNull List<Button> getPageItems();
@@ -44,11 +45,11 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     protected @NotNull Button getPreviousPageButton() {
-        return Button.of(getPreviousPageItem(), player -> previousPage());
+        return Button.of(getPreviousPageItem(), p -> previousPage());
     }
 
     protected @NotNull Button getNextPageButton() {
-        return Button.of(getNextPageItem(), player -> nextPage());
+        return Button.of(getNextPageItem(), p -> nextPage());
     }
 
     protected int getPreviousPageSlot() {

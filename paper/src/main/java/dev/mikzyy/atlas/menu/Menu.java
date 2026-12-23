@@ -29,7 +29,7 @@ public abstract class Menu implements InventoryHolder {
     private @Nullable ItemStack filler;
 
     @Getter
-    private @Nullable Player viewer;
+    protected final @NotNull Player viewer;
 
     @Getter
     @Setter
@@ -39,7 +39,8 @@ public abstract class Menu implements InventoryHolder {
     @Setter
     private boolean debugSlots = false;
 
-    public Menu(int size, @NotNull String title, @NotNull TagResolver... placeholders) {
+    public Menu(@NotNull Player viewer, int size, @NotNull String title, @NotNull TagResolver... placeholders) {
+        this.viewer = Objects.requireNonNull(viewer, "viewer");
         Objects.requireNonNull(title, "title");
         if (size < 9 || size > 54 || size % 9 != 0) {
             throw new IllegalArgumentException("Menu size must be a multiple of 9 between 9 and 54, got: " + size);
@@ -47,13 +48,13 @@ public abstract class Menu implements InventoryHolder {
         this.inventory = Bukkit.createInventory(this, size, TextUtil.parse(title, placeholders));
     }
 
-    public Menu(@NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
-        this(Objects.requireNonNull(rows, "rows").getSize(), title, placeholders);
+    public Menu(@NotNull Player viewer, @NotNull Rows rows, @NotNull String title, @NotNull TagResolver... placeholders) {
+        this(viewer, Objects.requireNonNull(rows, "rows").getSize(), title, placeholders);
     }
 
     public abstract void onSetItems();
 
-    public void onClose(@NotNull Player player) {
+    public void onClose() {
     }
 
     public void setItem(int slot, @NotNull Button button) {
@@ -141,15 +142,9 @@ public abstract class Menu implements InventoryHolder {
         update();
     }
 
-    public void open(@NotNull Player player) {
-        Objects.requireNonNull(player, "player");
-        this.viewer = player;
+    public void open() {
         refresh();
-        player.openInventory(this.inventory);
-    }
-
-    void clearViewer() {
-        this.viewer = null;
+        this.viewer.openInventory(this.inventory);
     }
 
     public @Nullable Button getButton(int slot) {

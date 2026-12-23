@@ -16,7 +16,7 @@ public final class MenuListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onClick(final InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!(event.getWhoClicked() instanceof Player viewer)) return;
 
         final Inventory topInventory = event.getView().getTopInventory();
         if (!(topInventory.getHolder(false) instanceof Menu menu)) return;
@@ -33,7 +33,7 @@ public final class MenuListener implements Listener {
             event.setCancelled(true);
             int slot = event.getSlot();
             TextUtil.send(
-                    player,
+                    viewer,
                     "<yellow>[Atlas Debug] Clicked Slot #<slot> (Row <row>, Col <col>)</yellow>",
                     TextUtil.placeholder("slot", slot),
                     TextUtil.placeholder("row", slot / 9),
@@ -77,10 +77,8 @@ public final class MenuListener implements Listener {
 
     @EventHandler
     public void onClose(final InventoryCloseEvent event) {
-        if (!(event.getPlayer() instanceof Player player)) return;
         if (!(event.getInventory().getHolder(false) instanceof Menu menu)) return;
 
-        menu.onClose(player);
-        menu.clearViewer();
+        menu.onClose();
     }
 }
