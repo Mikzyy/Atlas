@@ -4,7 +4,7 @@ plugins {
     id("io.freefair.lombok")
 }
 
-version = "1.2.0"
+version = "1.2.1"
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
